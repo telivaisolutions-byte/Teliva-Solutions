@@ -45,6 +45,8 @@ Optional:
 | `PORT` | `5001` | HTTP listen port |
 | `PAYPAL_ORDER_AMOUNT` | `49.00` | Order total (string, two decimals typical) |
 | `PAYPAL_ORDER_CURRENCY` | `USD` | ISO currency code |
+| `PAYPAL_RETURN_BASE_URL` | `https://www.telivaisolutions.com` | Site origin for PayPal `return_url` / `cancel_url` (append `/technologies#enrollment`). Set to e.g. `http://127.0.0.1:4000` for local testing. |
+| `PAYPAL_MIN_AMOUNT` / `PAYPAL_MAX_AMOUNT` | `0.01` / `10000` | Validates user-entered amounts |
 | `SMTP_SECURE` | — | Set `true` if using TLS on port 465 |
 | `SMTP_FROM` | `SMTP_USER` | From header for outgoing mail |
 

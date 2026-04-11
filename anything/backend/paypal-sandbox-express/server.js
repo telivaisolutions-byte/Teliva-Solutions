@@ -15,6 +15,8 @@ const DEFAULT_ORDER_AMOUNT = process.env.PAYPAL_ORDER_AMOUNT || "49.00";
 const DEFAULT_ORDER_CURRENCY = process.env.PAYPAL_ORDER_CURRENCY || "USD";
 const MIN_AMOUNT = Number(process.env.PAYPAL_MIN_AMOUNT || 0.01);
 const MAX_AMOUNT = Number(process.env.PAYPAL_MAX_AMOUNT || 10000);
+/** Production site — PayPal return/cancel after card/hosted flow. Override with PAYPAL_RETURN_BASE_URL for local/staging. */
+const PAYPAL_RETURN_BASE_DEFAULT = "https://www.telivaisolutions.com";
 
 app.use(cors());
 app.use(express.json());
@@ -74,23 +76,36 @@ function normalizeAmount(value) {
 }
 
 async function createPayPalOrder(accessToken, { amount, currency }) {
+  const returnBaseUrl = (process.env.PAYPAL_RETURN_BASE_URL || "").trim() || PAYPAL_RETURN_BASE_DEFAULT;
+  const base = returnBaseUrl.replace(/\/$/, "");
+  const returnUrl = `${base}/technologies#enrollment`;
+  const cancelUrl = `${base}/technologies#enrollment`;
+
+  const payload = {
+    intent: "CAPTURE",
+    application_context: {
+      return_url: returnUrl,
+      cancel_url: cancelUrl,
+      user_action: "PAY_NOW",
+      brand_name: "TelivAI Solutions",
+    },
+    purchase_units: [
+      {
+        amount: {
+          currency_code: currency,
+          value: amount,
+        },
+      },
+    ],
+  };
+
   const response = await fetch(`${PAYPAL_BASE_URL}/v2/checkout/orders`, {
     method: "POST",
     headers: {
       Authorization: `Bearer ${accessToken}`,
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({
-      intent: "CAPTURE",
-      purchase_units: [
-        {
-          amount: {
-            currency_code: currency,
-            value: amount,
-          },
-        },
-      ],
-    }),
+    body: JSON.stringify(payload),
   });
 
   const data = await response.json();
